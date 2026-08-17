@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NOAI (No Limits AI) — Intelligent Assistant</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <style>
+        /* Custom scrollbar styling */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #475569; }
+        
+        .chat-prose pre {
+            position: relative;
+            background-color: #0f172a !important;
+            border: 1px solid #1e293b;
+            border-radius: 0.75rem;
+            padding: 1rem;
+            margin-top: 0.75rem;
+            margin-bottom: 0.75rem;
+            overflow-x: auto;
+        }
+        .chat-prose code {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 0.85rem;
+        }
+        .chat-prose p { margin-bottom: 0.5rem; line-height: 1.6; }
+        .chat-prose ul, .chat-prose ol { margin-left: 1.25rem; margin-bottom: 0.5rem; }
+        .chat-prose ul { list-style-type: disc; }
+        .chat-prose ol { list-style-type: decimal; }
+        .chat-prose h1, .chat-prose h2, .chat-prose h3 {
+            color: #f8fafc;
+            font-weight: 700;
+            margin-top: 1rem;
+            margin-bottom: 0.5rem;
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 h-screen flex overflow-hidden font-sans antialiased">
+
+    <!-- Sidebar (ChatGPT / Gemini Style) -->
+    <aside class="w-72 bg-slate-900/95 border-r border-slate-800/80 flex flex-col justify-between flex-shrink-0 z-20">
+        <div class="flex flex-col h-full overflow-hidden">
+            <!-- Brand -->
+            <div class="p-4 border-b border-slate-800/80 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white font-black text-lg shadow-lg shadow-indigo-500/25">
+                        N
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-1.5">
+                            <span class="font-black text-base text-white tracking-wider">NOAI</span>
+                            <span class="text-[9px] px-1.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-400 font-bold border border-indigo-500/30">PRO</span>
+                        </div>
+                        <p class="text-[10px] text-indigo-400 font-medium">No Limits AI</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- New Chat Button -->
+            <div class="p-3">
+                <button onclick="startNewChat()" class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-800 text-slate-200 border border-slate-700/60 text-xs font-semibold shadow-sm transition-all hover:border-indigo-500/50">
+                    <i class="fa-solid fa-plus text-indigo-400"></i>
+                    <span>New Chat</span>
+                </button>
+            </div>
+
+            <!-- Capabilities List -->
+            <div class="flex-1 overflow-y-auto px-3 py-2 space-y-1.5 text-xs">
+                <div class="px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-500">Core Capabilities</div>
+                
+                <div class="p-3 rounded-xl bg-slate-950/40 border border-slate-800/50 space-y-2">
+                    <div class="flex items-center gap-2 text-indigo-300 font-medium">
+                        <i class="fa-solid fa-code text-indigo-400"></i>
+                        <span>Any Language Coding</span>
+                    </div>
+                    <p class="text-[11px] text-slate-400 leading-relaxed">
+                        Python, Java, C, C++, Data Structures, HTML/CSS, SQL, JS, and more.
+                    </p>
+                </div>
+
+                <div class="p-3 rounded-xl bg-slate-950/40 border border-slate-800/50 space-y-2">
+                    <div class="flex items-center gap-2 text-purple-300 font-medium">
+                        <i class="fa-solid fa-wand-magic-sparkles text-purple-400"></i>
+                        <span>AI Image Synthesis</span>
+                    </div>
+                    <p class="text-[11px] text-slate-400 leading-relaxed">
+                        Type <code class="text-indigo-400 font-mono">"generate an image of..."</code> to create HD AI artwork instantly.
+                    </p>
+                </div>
+
+                <div class="p-3 rounded-xl bg-slate-950/40 border border-slate-800/50 space-y-2">
+                    <div class="flex items-center gap-2 text-emerald-300 font-medium">
+                        <i class="fa-solid fa-file-pdf text-emerald-400"></i>
+                        <span>PDF Report Exporter</span>
+                    </div>
+                    <p class="text-[11px] text-slate-400 leading-relaxed">
+                        Save and export code solutions or chat transcripts as formatted PDF documents.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Sidebar Actions -->
+            <div class="p-3 border-t border-slate-800/80 space-y-1.5">
+                <button onclick="exportChatPDF()" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition-colors">
+                    <i class="fa-solid fa-download text-red-400"></i>
+                    <span>Export Transcript to PDF</span>
+                </button>
+                <button onclick="clearChatHistory()" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition-colors">
+                    <i class="fa-solid fa-trash-can text-slate-400"></i>
+                    <span>Clear Conversation</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- User Profile & Logout -->
+        <div class="p-3.5 border-t border-slate-800/80 bg-slate-900">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2.5 overflow-hidden">
+                    <div class="w-8 h-8 rounded-full bg-gradient-to-tr from-indigo-600 to-purple-600 flex items-center justify-center text-xs font-bold text-white shadow-sm flex-shrink-0">
+                        {{ user.name[0] }}
+                    </div>
+                    <div class="truncate">
+                        <p class="text-xs font-semibold text-white truncate">{{ user.name }}</p>
+                        <p class="text-[10px] text-slate-400 truncate">{{ user.email }}</p>
+                    </div>
+                </div>
+                <button onclick="handleLogout()" title="Sign Out" class="text-slate-400 hover:text-red-400 p-1.5 rounded-lg hover:bg-slate-800 transition-colors">
+                    <i class="fa-solid fa-arrow-right-from-bracket text-xs"></i>
+                </button>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Chat Workspace -->
+    <main class="flex-1 flex flex-col h-full bg-slate-950 relative overflow-hidden">
+        
+        <!-- Header / Mode Toggles -->
+        <header class="h-14 border-b border-slate-800/80 flex items-center justify-between px-6 bg-slate-950/70 backdrop-blur-md z-10">
+            <div class="flex items-center gap-3">
+                <div class="flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span class="text-xs font-bold text-slate-200">NOAI Assistant</span>
+                </div>
+                <span class="text-slate-600">|</span>
+                <span class="text-xs text-slate-400">Multi-Language Code & Image Generation</span>
+            </div>
+
+            <!-- Fast Mode Pills -->
+            <div class="flex items-center gap-1.5 bg-slate-900 border border-slate-800 p-1 rounded-xl text-xs">
+                <button id="mode-auto" onclick="switchPromptMode('auto')" class="px-2.5 py-1 rounded-lg font-medium text-indigo-300 bg-indigo-600/20 border border-indigo-500/30 transition-all">Auto Detect</button>
+                <button id="mode-code" onclick="switchPromptMode('code')" class="px-2.5 py-1 rounded-lg font-medium text-slate-400 hover:text-slate-200 transition-all">Code Mode</button>
+                <button id="mode-image" onclick="switchPromptMode('image')" class="px-2.5 py-1 rounded-lg font-medium text-slate-400 hover:text-slate-200 transition-all">Image Mode</button>
+            </div>
+        </header>
+
+        <!-- Chat Conversation Messages Feed -->
+        <div id="chat-feed" class="flex-1 overflow-y-auto p-4 md:p-6 space-y-6 max-w-4xl w-full mx-auto">
+            
+            <!-- Welcome Splash State -->
+            <div id="welcome-splash" class="pt-8 pb-4 text-center space-y-6">
+                <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-br from-indigo-500/20 to-purple-600/20 border border-indigo-500/30 text-indigo-400 text-3xl shadow-inner">
+                    <i class="fa-solid fa-sparkles"></i>
+                </div>
+                <div>
+                    <h2 class="text-2xl font-black text-white">How can NOAI help you today?</h2>
+                    <p class="text-xs text-slate-400 max-w-md mx-auto mt-1.5">
+                        Ask any programming question in Java, C, C++, Python, Data Structures, or generate custom AI images from prompts.
+                    </p>
+                </div>
+
+                <!-- Suggested Prompt Chips -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3 max-w-xl mx-auto pt-2 text-left">
+                    <button onclick="useSuggestedPrompt('Write a complete Binary Search Tree with insert and delete operations in C++')" class="p-3 rounded-xl bg-slate-900/90 border border-slate-800 hover:border-indigo-500/50 hover:bg-slate-850 transition-all text-xs group">
+                        <div class="font-semibold text-slate-200 group-hover:text-indigo-400 flex items-center justify-between">
+                            <span>Data Structures in C++</span>
+                            <i class="fa-solid fa-arrow-right text-[10px] opacity-0 group-hover:opacity-100 transition-opacity"></i>
+                        </div>
+                        <p class="text-[11px] text-slate-400 mt-1">Binary search tree with insertion and deletion</p>
+                    </button>
+
+                    <button onclick="useSuggestedPrompt('Generate an image of a futuristic neon cybernetic developer workspace with holograms')" class="p-3 rounded-xl bg-slate-900/90 border border-slate-800 hover:border-purple-500/50 hover:bg-slate-850 transition-all text-xs group">
+                        <div class="font-semibold text-slate-200 group-hover:text-purple-400 flex items-center justify-between">
+                            <span>AI Image Generation</span>
+                            <i class="fa-solid fa-wand-magic-sparkles text-[10px] opacity-0 group-hover:opacity-100 transition-opacity"></i>
+                        </div>
+                        <p class="text-[11px] text-slate-400 mt-1">Futuristic neon cybernetic workspace</p>
+                    </button>
+
+                    <button onclick="useSuggestedPrompt('Write a full Java program demonstrating Object-Oriented Programming (Inheritance, Polymorphism, Encapsulation)')" class="p-3 rounded-xl bg-slate-900/90 border border-slate-800 hover:border-indigo-500/50 hover:bg-slate-850 transition-all text-xs group">
+                        <div class="font-semibold text-slate-200 group-hover:text-indigo-400 flex items-center justify-between">
+                            <span>Core Java OOP Program</span>
+                            <i class="fa-solid fa-arrow-right text-[10px] opacity-0 group-hover:opacity-100 transition-opacity"></i>
+                        </div>
+                        <p class="text-[11px] text-slate-400 mt-1">Inheritance, polymorphism, and encapsulation</p>
+                    </button>
+
+                    <button onclick="useSuggestedPrompt('Build a responsive web dashboard card in HTML with Tailwind CSS and interactive JS')" class="p-3 rounded-xl bg-slate-900/90 border border-slate-800 hover:border-indigo-500/50 hover:bg-slate-850 transition-all text-xs group">
+                        <div class="font-semibold text-slate-200 group-hover:text-indigo-400 flex items-center justify-between">
+                            <span>HTML / CSS / JS UI</span>
+                            <i class="fa-solid fa-arrow-right text-[10px] opacity-0 group-hover:opacity-100 transition-opacity"></i>
+                        </div>
+                        <p class="text-[11px] text-slate-400 mt-1">Responsive analytics card component</p>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Active Messages Container -->
+            <div id="messages-list" class="space-y-6"></div>
+
+            <!-- Thinking / Loading Indicator -->
+            <div id="typing-indicator" class="hidden flex items-start gap-3">
+                <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white font-bold text-xs shadow-md flex-shrink-0">
+                    N
+                </div>
+                <div class="p-3.5 rounded-2xl bg-slate-900/80 border border-slate-800 text-slate-300 text-xs flex items-center gap-2">
+                    <span class="w-1.5 h-1.5 rounded-full bg-indigo-400 animate-bounce"></span>
+                    <span class="w-1.5 h-1.5 rounded-full bg-indigo-400 animate-bounce [animation-delay:0.2s]"></span>
+                    <span class="w-1.5 h-1.5 rounded-full bg-indigo-400 animate-bounce [animation-delay:0.4s]"></span>
+                    <span class="ml-1 text-slate-400 font-medium">NOAI is generating your response...</span>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Chat Input Bar -->
+        <div class="p-4 bg-slate-950/80 backdrop-blur-md border-t border-slate-800/80">
+            <form id="chat-form" onsubmit="handleChatSubmit(event)" class="max-w-4xl mx-auto flex items-end gap-2.5">
+                <div class="relative flex-1 bg-slate-900 border border-slate-800 rounded-2xl focus-within:border-indigo-500/80 focus-within:ring-1 focus-within:ring-indigo-500/50 transition-all shadow-lg">
+                    <textarea 
+                        id="user-input" 
+                        rows="1" 
+                        required 
+                        placeholder="Message NOAI (e.g. 'Write a quicksort program in Python' or 'Generate an image of a cyber dragon')..."
+                        class="w-full bg-transparent px-4 py-3 text-sm text-slate-100 placeholder-slate-500 focus:outline-none resize-none max-h-36 overflow-y-auto leading-relaxed"
+                        onkeydown="handleTextareaKey(event)"
+                        oninput="autoGrow(this)"
+                    ></textarea>
+                </div>
+                
+                <button type="submit" id="btn-send" class="h-11 px-5 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs flex items-center justify-center gap-2 shadow-lg shadow-indigo-600/30 transition-all flex-shrink-0">
+                    <span>Send</span>
+                    <i class="fa-solid fa-arrow-up text-xs"></i>
+                </button>
+            </form>
+            <div class="text-center mt-2">
+                <p class="text-[10px] text-slate-500">NOAI (No Limits AI) Pro Assistant • Generates complete code in any language & synthesizes custom AI images</p>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        let currentMode = 'auto';
+        let fullTranscript = '';
+
+        function switchPromptMode(mode) {
+            currentMode = mode;
+            ['auto', 'code', 'image'].forEach(m => {
+                const btn = document.getElementById(`mode-${m}`);
+                if (m === mode) {
+                    btn.className = "px-2.5 py-1 rounded-lg font-medium text-indigo-300 bg-indigo-600/20 border border-indigo-500/30 transition-all";
+                } else {
+                    btn.className = "px-2.5 py-1 rounded-lg font-medium text-slate-400 hover:text-slate-200 transition-all";
+                }
+            });
+
+            const input = document.getElementById('user-input');
+            if (mode === 'code') {
+                input.placeholder = "Enter your coding question or algorithm request in any language...";
+            } else if (mode === 'image') {
+                input.placeholder = "Describe the image you want NOAI to generate in detail...";
+            } else {
+                input.placeholder = "Message NOAI (e.g. 'Write a quicksort in C' or 'Draw an image of a sunset over mountains')...";
+            }
+        }
+
+        function autoGrow(element) {
+            element.style.height = "auto";
+            element.style.height = (element.scrollHeight) + "px";
+        }
+
+        function handleTextareaKey(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                document.getElementById('chat-form').requestSubmit();
+            }
+        }
+
+        function useSuggestedPrompt(text) {
+            const input = document.getElementById('user-input');
+            input.value = text;
+            autoGrow(input);
+            document.getElementById('chat-form').requestSubmit();
+        }
+
+        function startNewChat() {
+            document.getElementById('messages-list').innerHTML = '';
+            document.getElementById('welcome-splash').classList.remove('hidden');
+            fullTranscript = '';
+        }
+
+        async function clearChatHistory() {
+            if (confirm("Clear current conversation history?")) {
+                await fetch('/api/chat/clear', { method: 'POST' });
+                startNewChat();
+            }
+        }
+
+        function appendUserMessage(text) {
+            document.getElementById('welcome-splash').classList.add('hidden');
+            const list = document.getElementById('messages-list');
+            
+            const msgEl = document.createElement('div');
+            msgEl.className = "flex justify-end";
+            msgEl.innerHTML = `
+                <div class="max-w-[85%] bg-indigo-600 text-white px-4 py-3 rounded-2xl rounded-tr-sm text-sm leading-relaxed shadow-md">
+                    ${escapeHtml(text)}
+                </div>
+            `;
+            list.appendChild(msgEl);
+            scrollToBottom();
+            fullTranscript += `\n\nUser: ${text}\n\n`;
+        }
+
+        function appendAssistantMessage(data) {
+            const list = document.getElementById('messages-list');
+            const msgEl = document.createElement('div');
+            msgEl.className = "flex items-start gap-3";
+
+            let innerHtml = '';
+            if (data.type === 'image') {
+                innerHtml = `
+                    <div class="flex-1 bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-3 shadow-lg">
+                        <p class="text-xs text-slate-300 font-medium">${escapeHtml(data.text)}</p>
+                        <div class="rounded-xl overflow-hidden border border-slate-800 bg-slate-950 flex justify-center">
+                            <img src="${data.image_url}" alt="${escapeHtml(data.image_prompt)}" class="max-h-[480px] w-full object-contain rounded-xl" loading="lazy" />
+                        </div>
+                        <div class="flex items-center justify-between pt-1">
+                            <span class="text-[10px] text-slate-500">Prompt: "${escapeHtml(data.image_prompt)}"</span>
+                            <a href="${data.image_url}" target="_blank" download class="px-3 py-1.5 bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-400 border border-indigo-500/30 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all">
+                                <i class="fa-solid fa-download"></i> Download Image
+                            </a>
+                        </div>
+                    </div>
+                `;
+                fullTranscript += `NOAI (Image): ${data.image_prompt}\n[Image URL: ${data.image_url}]\n\n`;
+            } else {
+                innerHtml = `
+                    <div class="flex-1 bg-slate-900/90 border border-slate-800 rounded-2xl p-4 shadow-lg text-sm text-slate-200 chat-prose overflow-hidden">
+                        ${marked.parse(data.text)}
+                    </div>
+                `;
+                fullTranscript += `NOAI:\n${data.text}\n\n`;
+            }
+
+            msgEl.innerHTML = `
+                <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white font-bold text-xs shadow-md flex-shrink-0 mt-1">
+                    N
+                </div>
+                ${innerHtml}
+            `;
+
+            list.appendChild(msgEl);
+            
+            // Apply syntax highlighting and copy buttons
+            msgEl.querySelectorAll('pre code').forEach((block) => {
+                hljs.highlightElement(block);
+                addCopyButton(block.parentElement);
+            });
+
+            scrollToBottom();
+        }
+
+        function addCopyButton(pre) {
+            const btn = document.createElement('button');
+            btn.className = "absolute top-2 right-2 px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-300 text-[10px] font-semibold rounded-md border border-slate-700 transition-colors flex items-center gap-1";
+            btn.innerHTML = `<i class="fa-regular fa-copy"></i> <span>Copy</span>`;
+            btn.onclick = () => {
+                const code = pre.querySelector('code').innerText;
+                navigator.clipboard.writeText(code);
+                btn.innerHTML = `<i class="fa-solid fa-check text-emerald-400"></i> <span class="text-emerald-400">Copied!</span>`;
+                setTimeout(() => {
+                    btn.innerHTML = `<i class="fa-regular fa-copy"></i> <span>Copy</span>`;
+                }, 2000);
+            };
+            pre.appendChild(btn);
+        }
+
+        function scrollToBottom() {
+            const feed = document.getElementById('chat-feed');
+            feed.scrollTop = feed.scrollHeight;
+        }
+
+        function escapeHtml(str) {
+            return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+        }
+
+        async function handleChatSubmit(e) {
+            e.preventDefault();
+            const input = document.getElementById('user-input');
+            const message = input.value.trim();
+            if (!message) return;
+
+            input.value = '';
+            input.style.height = 'auto';
+
+            appendUserMessage(message);
+
+            const indicator = document.getElementById('typing-indicator');
+            indicator.classList.remove('hidden');
+            scrollToBottom();
+
+            const sendBtn = document.getElementById('btn-send');
+            sendBtn.disabled = true;
+
+            try {
+                const res = await fetch('/api/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message, mode: currentMode })
+                });
+
+                const data = await res.json();
+                indicator.classList.add('hidden');
+
+                if (data.success) {
+                    appendAssistantMessage(data);
+                } else {
+                    appendAssistantMessage({
+                        type: 'text',
+                        text: `⚠️ **NOAI Error:** ${data.error || 'Unable to generate response. Please verify your API key in .env'}`
+                    });
+                }
+            } catch (err) {
+                indicator.classList.add('hidden');
+                appendAssistantMessage({
+                    type: 'text',
+                    text: `⚠️ **Connection Error:** Could not reach the NOAI backend server.`
+                });
+            } finally {
+                sendBtn.disabled = false;
+            }
+        }
+
+        async function exportChatPDF() {
+            if (!fullTranscript.trim()) {
+                alert("There are no messages in the conversation to export.");
+                return;
+            }
+
+            const res = await fetch('/api/export-pdf', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    title: "Conversation Transcript & Code",
+                    content: fullTranscript
+                })
+            });
+
+            const blob = await res.blob();
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = "NOAI_Chat_Export.pdf";
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+        }
+
+        async function handleLogout() {
+            await fetch('/api/auth/logout', { method: 'POST' });
+            window.location.href = '/login';
+        }
+    </script>
+</body>
+</html>
